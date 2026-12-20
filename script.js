@@ -9,7 +9,7 @@ const KONFIGURASI_PORTOFOLIO = {
   jurnalSinta2Doi: "https://doi.org/10.26737/jetl.v9i2.5920",
   prosidingAcie: "https://www.atlantis-press.com/proceedings/acie-23/125996556?fbclid=PARlRTSAWUHA9leHRuA2FlbQIxMQBwZG9mAmZkaWQWUUdUoQdaSo4l38GvwYcxWPXWXX3FBnNydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp8IC84DGudD3GXexOcRw1uMv5rhAcPlaBIDJFFxFtDBqn3GnfJDUpEdWsImD_aem_cPNbsDI55huyBT6Kye7Z1w",
   linkedin: "",     // Biarkan kosong jika belum ingin menampilkan baris LinkedIn
-  formEndpoint: ""  // Opsional: URL Formspree / Web3Forms
+  emailAddress: "hildayulianti73@gmail.com"
 };
 
 /* ============================================================
@@ -508,36 +508,14 @@ function initContactForm() {
     }
     if (!valid) return;
 
-    const endpoint = KONFIGURASI_PORTOFOLIO.formEndpoint.trim();
-    if (endpoint) {
-      submitBtn.disabled = true;
-      try {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ nama, email, keperluan, pesan })
-        });
-        if (!response.ok) throw new Error("Gagal mengirim pesan");
-        statusEl.className = "form-status success";
-        statusEl.textContent = "Terima kasih! Pesan Anda berhasil terkirim.";
-        form.reset();
-      } catch {
-        statusEl.className = "form-status error";
-        statusEl.textContent = "Pesan gagal terkirim. Silakan hubungi langsung melalui email atau WhatsApp.";
-      } finally {
-        submitBtn.disabled = false;
-      }
-      return;
-    }
-
     const subject = encodeURIComponent(`[Portofolio] ${keperluan} — ${nama}`);
     const body = encodeURIComponent(`Halo Hilda,\n\nNama: ${nama}\nEmail: ${email}\nKeperluan: ${keperluan}\n\nPesan:\n${pesan}`);
+    const mailtoUrl = `mailto:${KONFIGURASI_PORTOFOLIO.emailAddress}?subject=${subject}&body=${body}`;
+
     statusEl.className = "form-status success";
-    statusEl.innerHTML =
-      `Data formulir valid (mode pratinjau). Untuk mengirim langsung ke email sekarang, ` +
-      `<a href="mailto:hildayulianti73@gmail.com?subject=${subject}&body=${body}" style="text-decoration:underline;font-weight:600;">klik di sini untuk membuka aplikasi email</a> ` +
-      `atau hubungkan Formspree pada <code>formEndpoint</code> di <code>script.js</code>.`;
+    statusEl.textContent = "Membuka aplikasi email...";
     form.reset();
+    window.location.href = mailtoUrl;
   });
 }
 
